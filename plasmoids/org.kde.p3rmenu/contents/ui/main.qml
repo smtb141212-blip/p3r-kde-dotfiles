@@ -23,24 +23,24 @@ PlasmoidItem {
 
     Timer { id: loadingTimer; interval: 2400; repeat: false; onTriggered: root.launchingApp = "" }
 
-    // Parallel angles so words never collide, with the P3R staggered zig-zag spine
+    // Uniform upward P3R slant (-15° to -8°) with clean zig-zag offsets
     property var menuItems: [
-        { label: "FILES",     cmd: "kioclient exec /usr/share/applications/org.kde.dolphin.desktop || dolphin &", xOff: 0.14, angle: -14, isCyan: true  },
-        { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.18, angle: -14, isCyan: false },
-        { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.11, angle: -14, isCyan: true  },
-        { label: "MUSIC",     cmd: "kioclient exec /usr/share/applications/liner.desktop || kioclient exec ~/.local/share/applications/liner.desktop || liner &", xOff: 0.08, angle: -13, isCyan: true  },
-        { label: "CHAT",      cmd: "kioclient exec /usr/share/applications/discord.desktop || discord || flatpak run com.discordapp.Discord &", xOff: 0.14, angle: -13, isCyan: false },
-        { label: "SYSTEM",    cmd: "systemsettings &", xOff: 0.06, angle: -11, isCyan: true  },
-        { label: "TERMINAL",  cmd: "kioclient exec /usr/share/applications/kitty.desktop || kitty &", xOff: 0.12, angle: 4,   isCyan: true  }
+        { label: "FILES",     cmd: "kioclient exec /usr/share/applications/org.kde.dolphin.desktop || dolphin &", xOff: 0.14, angle: -15, isCyan: true  },
+        { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.17, angle: -14, isCyan: false },
+        { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.08, angle: -13, isCyan: true  },
+        { label: "MUSIC",     cmd: "kioclient exec /usr/share/applications/liner.desktop || kioclient exec ~/.local/share/applications/liner.desktop || liner &", xOff: 0.13, angle: -12, isCyan: true  },
+        { label: "CHAT",      cmd: "kioclient exec /usr/share/applications/discord.desktop || discord || flatpak run com.discordapp.Discord &", xOff: 0.05, angle: -11, isCyan: false },
+        { label: "SYSTEM",    cmd: "systemsettings &", xOff: 0.08, angle: -10, isCyan: true  },
+        { label: "TERMINAL",  cmd: "kioclient exec /usr/share/applications/kitty.desktop || kitty &", xOff: 0.12, angle: -9,  isCyan: true  }
     ]
 
     fullRepresentation: Item {
         id: container; implicitWidth: 680; implicitHeight: 620; Layout.minimumWidth: 240; Layout.minimumHeight: 240
-        property real baseFontSize: Math.max(20, Math.min((container.height * 0.78) / (root.menuItems.length * 0.96), container.width * 0.13))
-        property real rowHeight: baseFontSize * 0.96
+        property real baseFontSize: Math.max(20, Math.min((container.height * 0.78) / (root.menuItems.length * 1.12), container.width * 0.125))
+        property real rowHeight: baseFontSize * 1.12
 
         Column {
-            anchors.left: parent.left; anchors.leftMargin: container.width * 0.08; anchors.verticalCenter: parent.verticalCenter; spacing: -container.rowHeight * 0.04
+            anchors.left: parent.left; anchors.leftMargin: container.width * 0.08; anchors.verticalCenter: parent.verticalCenter; spacing: 2
             Repeater {
                 model: root.menuItems
                 delegate: Item {
@@ -50,13 +50,14 @@ PlasmoidItem {
 
                     transform: Rotation {
                         angle: btn.hovered ? (modelData.angle - 2) : modelData.angle
-                        origin.x: labelText.width * 0.4; origin.y: height / 2
+                        origin.x: 0; origin.y: height / 2
                         Behavior on angle { NumberAnimation { duration: 85; easing.type: Easing.OutBack } }
                     }
 
+                    // Sharp White + Hot-Pink Selection Shard
                     Canvas {
-                        id: wedge; width: (labelText.width * 1.18) + (container.baseFontSize * 2.4); height: container.rowHeight * 1.85
-                        anchors.verticalCenter: parent.verticalCenter; x: -container.baseFontSize * 0.45; visible: btn.hovered
+                        id: wedge; width: (labelText.width * 1.10) + (container.baseFontSize * 1.8); height: container.rowHeight * 1.48
+                        anchors.verticalCenter: parent.verticalCenter; x: -container.baseFontSize * 0.35; visible: btn.hovered
                         onWidthChanged: requestPaint(); onHeightChanged: requestPaint()
                         onPaint: {
                             var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height);
@@ -66,23 +67,21 @@ PlasmoidItem {
                     }
 
                     Item {
-                        anchors.verticalCenter: parent.verticalCenter; x: btn.hovered ? (container.baseFontSize * 0.06) : 0; width: labelText.width; height: labelText.height
+                        anchors.verticalCenter: parent.verticalCenter; x: btn.hovered ? (container.baseFontSize * 0.08) : 0; width: labelText.width; height: labelText.height
                         Behavior on x { NumberAnimation { duration: 75; easing.type: Easing.OutQuad } }
-                        transform: Matrix4x4 { matrix: Qt.matrix4x4(btn.hovered ? 1.15 : 1.0, -0.32, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                        transform: Matrix4x4 { matrix: Qt.matrix4x4(btn.hovered ? 1.08 : 1.0, -0.26, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
 
                         Text {
                             id: labelText; text: modelData.label; font.family: "Anton"
-                            font.pixelSize: btn.hovered ? container.baseFontSize * 1.24 : container.baseFontSize
-                            font.letterSpacing: -0.5
-                            color: btn.hovered ? "#E60012" : (modelData.isCyan ? "#5CEBFF" : "#5B8DF2")
+                            font.pixelSize: btn.hovered ? container.baseFontSize * 1.14 : container.baseFontSize
+                            font.letterSpacing: -0.3
+                            color: btn.hovered ? "#E60012" : (modelData.isCyan ? "#5CEBFF" : "#6899F5")
                             opacity: btn.hovered ? 1.0 : (modelData.isCyan ? 0.96 : 0.85)
-                            style: btn.hovered ? Text.Outline : Text.Normal
-                            styleColor: "#FFFFFF"
                         }
                     }
 
                     MouseArea {
-                        id: mouseArea; width: (labelText.width * 1.18) + 24; height: parent.height; anchors.verticalCenter: parent.verticalCenter
+                        id: mouseArea; width: (labelText.width * 1.10) + 24; height: parent.height; anchors.verticalCenter: parent.verticalCenter
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { root.playSound("click"); root.launchingApp = modelData.label; loadingTimer.restart(); executable.exec(modelData.cmd); }
                     }
@@ -90,6 +89,7 @@ PlasmoidItem {
             }
         }
 
+        // P3R Segmented Arc & Slanted Ribbon Loading Indicator
         Item {
             id: loadingHud; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 18
             width: 240; height: 54; visible: root.launchingApp !== ""
