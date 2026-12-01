@@ -25,61 +25,111 @@ PlasmoidItem {
 
     property var menuItems: [
         { label: "FILES",     cmd: "kioclient exec /usr/share/applications/org.kde.dolphin.desktop || dolphin &", xOff: 0.14, isCyan: true  },
-        { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.18, isCyan: false },
-        { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.09, isCyan: false },
-        { label: "MUSIC",     cmd: "kioclient exec /usr/share/applications/liner.desktop || kioclient exec ~/.local/share/applications/liner.desktop || liner &", xOff: 0.15, isCyan: true  },
+        { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.19, isCyan: false },
+        { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.09, isCyan: true  },
+        { label: "MUSIC",     cmd: "kioclient exec /usr/share/applications/liner.desktop || kioclient exec ~/.local/share/applications/liner.desktop || liner &", xOff: 0.14, isCyan: false },
         { label: "CHAT",      cmd: "kioclient exec /usr/share/applications/discord.desktop || discord || flatpak run com.discordapp.Discord &", xOff: 0.06, isCyan: false },
-        { label: "SYSTEM",    cmd: "systemsettings &", xOff: 0.08, isCyan: false },
+        { label: "SYSTEM",    cmd: "systemsettings &", xOff: 0.08, isCyan: true  },
         { label: "TERMINAL",  cmd: "kioclient exec /usr/share/applications/kitty.desktop || kitty &", xOff: 0.13, isCyan: true  }
     ]
 
     fullRepresentation: Item {
-        id: container; implicitWidth: 680; implicitHeight: 620; Layout.minimumWidth: 240; Layout.minimumHeight: 240
-        property real baseFontSize: Math.max(20, Math.min((container.height * 0.78) / (root.menuItems.length * 0.90), container.width * 0.135))
-        property real rowHeight: baseFontSize * 0.90
+        id: container; implicitWidth: 700; implicitHeight: 620; Layout.minimumWidth: 240; Layout.minimumHeight: 240
+        property real baseFontSize: Math.max(20, Math.min((container.height * 0.78) / (root.menuItems.length * 0.88), container.width * 0.125))
+        property real rowHeight: baseFontSize * 0.88
 
         Column {
-            anchors.left: parent.left; anchors.leftMargin: container.width * 0.08; anchors.verticalCenter: parent.verticalCenter; spacing: -container.rowHeight * 0.10
+            anchors.left: parent.left; anchors.leftMargin: container.width * 0.06; anchors.verticalCenter: parent.verticalCenter; spacing: -container.rowHeight * 0.12
             Repeater {
                 model: root.menuItems
                 delegate: Item {
-                    id: btn; width: container.width * 0.90; height: container.rowHeight; z: btn.hovered ? 20 : 1; property bool hovered: mouseArea.containsMouse
+                    id: btn; width: container.width * 0.92; height: container.rowHeight; z: btn.hovered ? 20 : 1; property bool hovered: mouseArea.containsMouse
                     onHoveredChanged: { if (hovered) root.playSound("hover"); }
                     x: container.width * modelData.xOff
 
                     transform: Rotation {
-                        angle: btn.hovered ? -13 : -9; origin.x: labelText.width * 0.4; origin.y: height / 2
-                        Behavior on angle { NumberAnimation { duration: 85; easing.type: Easing.OutBack } }
+                        angle: btn.hovered ? -18 : -15; origin.x: labelText.width * 0.4; origin.y: height / 2
+                        Behavior on angle { NumberAnimation { duration: 80; easing.type: Easing.OutBack } }
                     }
 
+                    // Combined Canvas: draws the Pink/White shard AND masks the Red text inside the white polygon over Black base text
                     Canvas {
-                        id: wedge; width: labelText.width + (container.baseFontSize * 2.2); height: container.rowHeight * 1.75
-                        anchors.verticalCenter: parent.verticalCenter; x: -container.baseFontSize * 0.55; visible: btn.hovered
+                        id: hoverComposite
+                        width: (labelText.width * 1.25) + (container.baseFontSize * 2.6)
+                        height: container.rowHeight * 1.85
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: -container.baseFontSize * 0.75
+                        visible: btn.hovered
                         onWidthChanged: requestPaint(); onHeightChanged: requestPaint()
                         onPaint: {
-                            var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height);
-                            ctx.fillStyle = "#FF5CA8"; ctx.beginPath(); ctx.moveTo(width * 0.03, height * 0.72); ctx.lineTo(width, height * 0.04); ctx.lineTo(width * 0.88, height); ctx.closePath(); ctx.fill();
-                            ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.moveTo(0, height * 0.66); ctx.lineTo(width * 0.96, 0); ctx.lineTo(width * 0.84, height * 0.93); ctx.closePath(); ctx.fill();
+                            var ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+
+                            // 1. Magenta-Pink offset shadow shard
+                            ctx.fillStyle = "#FF5CA8";
+                            ctx.beginPath();
+                            ctx.moveTo(width * 0.02, height * 0.78);
+                            ctx.lineTo(width, height * 0.04);
+                            ctx.lineTo(width * 0.86, height);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            // 2. Crisp White main shard polygon
+                            ctx.fillStyle = "#FFFFFF";
+                            ctx.beginPath();
+                            ctx.moveTo(0, height * 0.74);
+                            ctx.lineTo(width * 0.96, 0);
+                            ctx.lineTo(width * 0.83, height * 0.94);
+                            ctx.closePath();
+                            ctx.fill();
+
+                            // 3. Draw solid BLACK text first (visible where letters stick out left of the white needle)
+                            var fontPx = Math.round(container.baseFontSize * 1.22);
+                            ctx.save();
+                            ctx.font = "900 italic " + fontPx + "px 'Anton'";
+                            ctx.textBaseline = "middle";
+                            ctx.translate(container.baseFontSize * 0.65, height * 0.52);
+                            ctx.transform(1.20, 0, -0.32, 0.86, 0, 0);
+                            ctx.fillStyle = "#080B12";
+                            ctx.fillText(modelData.label, 0, 0);
+                            ctx.restore();
+
+                            // 4. Clip strictly to the White shard polygon and draw CRIMSON RED text inside it
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.moveTo(0, height * 0.74);
+                            ctx.lineTo(width * 0.96, 0);
+                            ctx.lineTo(width * 0.83, height * 0.94);
+                            ctx.closePath();
+                            ctx.clip();
+
+                            ctx.font = "900 italic " + fontPx + "px 'Anton'";
+                            ctx.textBaseline = "middle";
+                            ctx.translate(container.baseFontSize * 0.65, height * 0.52);
+                            ctx.transform(1.20, 0, -0.32, 0.86, 0, 0);
+                            ctx.fillStyle = "#E60012";
+                            ctx.fillText(modelData.label, 0, 0);
+                            ctx.restore();
                         }
                     }
 
+                    // Unhovered wide P3R text
                     Item {
-                        anchors.verticalCenter: parent.verticalCenter; x: btn.hovered ? (container.baseFontSize * 0.12) : 0; width: labelText.width; height: labelText.height
-                        Behavior on x { NumberAnimation { duration: 75; easing.type: Easing.OutQuad } }
-                        transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.28, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: labelText.width * 1.2; height: labelText.height
+                        visible: !btn.hovered
+                        transform: Matrix4x4 { matrix: Qt.matrix4x4(1.18, -0.30, 0, 0, 0, 0.88, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
 
                         Text {
                             id: labelText; text: modelData.label; font.family: "Anton"
-                            font.pixelSize: btn.hovered ? container.baseFontSize * 1.24 : container.baseFontSize
-                            font.letterSpacing: -0.5
-                            color: btn.hovered ? "#E60012" : (modelData.isCyan ? "#44F2FF" : "#3B74E0")
-                            style: btn.hovered ? Text.Outline : Text.Normal
-                            styleColor: "#FFFFFF"
+                            font.pixelSize: container.baseFontSize
+                            font.letterSpacing: 0.5
+                            color: modelData.isCyan ? "#44F2FF" : "#3E78E8"
                         }
                     }
 
                     MouseArea {
-                        id: mouseArea; width: labelText.width + 28; height: parent.height; anchors.verticalCenter: parent.verticalCenter
+                        id: mouseArea; width: (labelText.width * 1.25) + 28; height: parent.height; anchors.verticalCenter: parent.verticalCenter
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: { root.playSound("click"); root.launchingApp = modelData.label; loadingTimer.restart(); executable.exec(modelData.cmd); }
                     }
@@ -87,6 +137,7 @@ PlasmoidItem {
             }
         }
 
+        // P3R Segmented Arc & Slanted Ribbon Loading Indicator
         Item {
             id: loadingHud; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 18
             width: 240; height: 54; visible: root.launchingApp !== ""
