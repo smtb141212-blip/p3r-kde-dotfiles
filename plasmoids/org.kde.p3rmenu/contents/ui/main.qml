@@ -16,36 +16,30 @@ PlasmoidItem {
         function exec(c) { connectSource(c) }
     }
 
-    property double lastSfx: 0; function playSound(n) { var now = Date.now(); if (n === "hover" && now - lastSfx < 65) return; lastSfx = now;
-        var p = "~/.local/share/plasma/plasmoids/org.kde.p3rmenu/contents/sounds/" + n + ".wav";
-        executable.exec("(pw-play " + p + " || paplay " + p + ") >/dev/null 2>&1 &");
-    }
-
     Timer { id: loadingTimer; interval: 2400; repeat: false; onTriggered: root.launchingApp = "" }
 
-    // Uniform upward P3R slant (-15° to -8°) with clean zig-zag offsets
-    property var menuItems: [{ label: "BROWSER", cmd: "kioclient exec /usr/share/applications/firefox.desktop || firefox &", xOff: 0.11, angle: -15, isCyan: true },
-        { label: "FILES",     cmd: "kioclient exec /usr/share/applications/org.kde.dolphin.desktop || dolphin &", xOff: 0.14, angle: -15, isCyan: true  },
-        { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.17, angle: -14, isCyan: false },
-        { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.08, angle: -13, isCyan: true  },
-        { label: "MUSIC",     cmd: "kioclient exec /usr/share/applications/liner.desktop || kioclient exec ~/.local/share/applications/liner.desktop || liner &", xOff: 0.13, angle: -12, isCyan: true  },
-        { label: "CHAT",      cmd: "kioclient exec /usr/share/applications/discord.desktop || discord || flatpak run com.discordapp.Discord &", xOff: 0.05, angle: -11, isCyan: false },
-        { label: "SYSTEM",    cmd: "systemsettings &", xOff: 0.08, angle: -10, isCyan: true  },
-        { label: "TERMINAL",  cmd: "kioclient exec /usr/share/applications/kitty.desktop || kitty &", xOff: 0.12, angle: -9,  isCyan: true  }
+    property var menuItems: [
+        { label: "BROWSER",   cmd: "kioclient exec /usr/share/applications/firefox.desktop || firefox &", xOff: 0.11, angle: -15, isCyan: true  },
+        { label: "FILES",     cmd: "kioclient exec /usr/share/applications/org.kde.dolphin.desktop || dolphin &", xOff: 0.15, angle: -14, isCyan: true  },
+        { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.18, angle: -13, isCyan: false },
+        { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.09, angle: -12, isCyan: true  },
+        { label: "MUSIC",     cmd: "kioclient exec /usr/share/applications/liner.desktop || kioclient exec ~/.local/share/applications/liner.desktop || liner &", xOff: 0.14, angle: -11, isCyan: true  },
+        { label: "CHAT",      cmd: "kioclient exec /usr/share/applications/discord.desktop || discord || flatpak run com.discordapp.Discord &", xOff: 0.06, angle: -10, isCyan: false },
+        { label: "SYSTEM",    cmd: "systemsettings &", xOff: 0.09, angle: -9,  isCyan: true  },
+        { label: "TERMINAL",  cmd: "kioclient exec /usr/share/applications/kitty.desktop || kitty &", xOff: 0.13, angle: -8,  isCyan: true  }
     ]
 
     fullRepresentation: Item {
         id: container; implicitWidth: 680; implicitHeight: 620; Layout.minimumWidth: 240; Layout.minimumHeight: 240
-        property real baseFontSize: Math.max(20, Math.min((container.height * 0.78) / (root.menuItems.length * 1.12), container.width * 0.125))
-        property real rowHeight: baseFontSize * 1.12
+        property real baseFontSize: Math.max(18, Math.min((container.height * 0.80) / (root.menuItems.length * 1.10), container.width * 0.115))
+        property real rowHeight: baseFontSize * 1.10
 
         Column {
-            anchors.left: parent.left; anchors.leftMargin: container.width * 0.08; anchors.verticalCenter: parent.verticalCenter; spacing: 2
+            anchors.left: parent.left; anchors.leftMargin: container.width * 0.08; anchors.verticalCenter: parent.verticalCenter; spacing: 1
             Repeater {
                 model: root.menuItems
                 delegate: Item {
                     id: btn; width: container.width * 0.90; height: container.rowHeight; z: btn.hovered ? 25 : 1; property bool hovered: mouseArea.containsMouse
-                    onHoveredChanged: { if (hovered)  }
                     x: container.width * modelData.xOff
 
                     transform: Rotation {
@@ -54,7 +48,6 @@ PlasmoidItem {
                         Behavior on angle { NumberAnimation { duration: 85; easing.type: Easing.OutBack } }
                     }
 
-                    // Sharp White + Hot-Pink Selection Shard
                     Canvas {
                         id: wedge; width: (labelText.width * 1.10) + (container.baseFontSize * 1.8); height: container.rowHeight * 1.48
                         anchors.verticalCenter: parent.verticalCenter; x: -container.baseFontSize * 0.35; visible: btn.hovered
@@ -83,13 +76,12 @@ PlasmoidItem {
                     MouseArea {
                         id: mouseArea; width: (labelText.width * 1.10) + 24; height: parent.height; anchors.verticalCenter: parent.verticalCenter
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: {  root.launchingApp = modelData.label; loadingTimer.restart(); executable.exec(modelData.cmd); }
+                        onClicked: { root.launchingApp = modelData.label; loadingTimer.restart(); executable.exec(modelData.cmd); }
                     }
                 }
             }
         }
 
-        // P3R Segmented Arc & Slanted Ribbon Loading Indicator
         Item {
             id: loadingHud; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 18
             width: 240; height: 54; visible: root.launchingApp !== ""
