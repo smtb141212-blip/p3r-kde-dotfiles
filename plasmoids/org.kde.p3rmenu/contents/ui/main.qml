@@ -24,7 +24,7 @@ PlasmoidItem {
     Timer { id: loadingTimer; interval: 2400; repeat: false; onTriggered: root.launchingApp = "" }
 
     // Uniform upward P3R slant (-15° to -8°) with clean zig-zag offsets
-    property var menuItems: [
+    property var menuItems: [{ label: "BROWSER", cmd: "kioclient exec /usr/share/applications/firefox.desktop || firefox &", xOff: 0.11, angle: -15, isCyan: true },
         { label: "FILES",     cmd: "kioclient exec /usr/share/applications/org.kde.dolphin.desktop || dolphin &", xOff: 0.14, angle: -15, isCyan: true  },
         { label: "MINECRAFT", cmd: "kioclient exec /usr/share/applications/curseforge.desktop || curseforge || flatpak run com.curseforge.CurseForge &", xOff: 0.17, angle: -14, isCyan: false },
         { label: "GAMES",     cmd: "kioclient exec /usr/share/applications/steam.desktop || steam &", xOff: 0.08, angle: -13, isCyan: true  },
@@ -45,7 +45,7 @@ PlasmoidItem {
                 model: root.menuItems
                 delegate: Item {
                     id: btn; width: container.width * 0.90; height: container.rowHeight; z: btn.hovered ? 25 : 1; property bool hovered: mouseArea.containsMouse
-                    onHoveredChanged: { if (hovered) root.playSound("hover"); }
+                    onHoveredChanged: { if (hovered)  }
                     x: container.width * modelData.xOff
 
                     transform: Rotation {
@@ -83,7 +83,7 @@ PlasmoidItem {
                     MouseArea {
                         id: mouseArea; width: (labelText.width * 1.10) + 24; height: parent.height; anchors.verticalCenter: parent.verticalCenter
                         hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        onClicked: { root.playSound("click"); root.launchingApp = modelData.label; loadingTimer.restart(); executable.exec(modelData.cmd); }
+                        onClicked: {  root.launchingApp = modelData.label; loadingTimer.restart(); executable.exec(modelData.cmd); }
                     }
                 }
             }
