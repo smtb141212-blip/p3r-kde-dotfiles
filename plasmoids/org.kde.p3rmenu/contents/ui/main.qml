@@ -55,7 +55,7 @@ PlasmoidItem {
                         anchors.verticalCenter: parent.verticalCenter; x: btn.hovered ? (container.baseFontSize * 0.18) : 0; width: labelText.width; height: labelText.height
                         Behavior on x { NumberAnimation { duration: 80; easing.type: Easing.OutQuad } }
                         transform: Matrix4x4 { matrix: Qt.matrix4x4(1, -0.28, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1) }
-                        Text { id: labelText; text: modelData.label; font.family: "Anton"; font.pixelSize: btn.hovered ? container.baseFontSize * 1.12 : container.baseFontSize; font.letterSpacing: 1.0; color: btn.hovered ? "#D90416" : (modelData.isCyan ? "#44F2FF" : "#E8F7FF") }
+                        Text { id: labelText; text: modelData.label; font.family: "Anton"; font.pixelSize: btn.hovered ? container.baseFontSize * 1.12 : container.baseFontSize; font.letterSpacing: 1.0; color: btn.hovered ? "#0077FF" : (modelData.isCyan ? "#44F2FF" : "#E8F7FF") }
                     }
                     MouseArea {
                         id: mouseArea; width: labelText.width + 28; height: parent.height; anchors.verticalCenter: parent.verticalCenter; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
