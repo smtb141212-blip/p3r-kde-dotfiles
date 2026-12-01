@@ -16,7 +16,7 @@ PlasmoidItem {
         function exec(c) { connectSource(c) }
     }
 
-    function playSound(n) {
+    property double lastSfx: 0; function playSound(n) { var now = Date.now(); if (n === "hover" && now - lastSfx < 65) return; lastSfx = now;
         var p = "~/.local/share/plasma/plasmoids/org.kde.p3rmenu/contents/sounds/" + n + ".wav";
         executable.exec("(pw-play " + p + " || paplay " + p + ") >/dev/null 2>&1 &");
     }
